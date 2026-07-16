@@ -1,0 +1,11 @@
+{
+  "name": "pine-strategy-audit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "start": "node apps/web/server.mjs",
+    "audit:file": "node apps/cli/audit-file.mjs"
+  }
+}

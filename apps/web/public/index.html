@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pine Strategy Audit</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <div class="appbar" aria-label="Application status">
+        <div>
+          <span class="product-mark">PSA</span>
+          <span class="appbar-title">Pine Strategy Audit</span>
+        </div>
+        <div class="appbar-meta">
+          <span>Static trust checks</span>
+          <span>Webhook readiness</span>
+          <span>Pine v6</span>
+        </div>
+      </div>
+      <section class="workspace">
+        <div id="mobileVerdict" class="mobile-verdict" hidden>
+          <span id="mobileVerdictState">READY</span>
+          <strong id="mobileVerdictScore">Score --</strong>
+          <button id="mobileReportJump" type="button">Report</button>
+        </div>
+        <div class="editor-pane">
+          <header class="editor-header">
+            <div>
+              <p class="eyebrow">Pine v6 Strategy Audit</p>
+              <h1>Can this webhook strategy be trusted?</h1>
+              <p class="lede">Paste code or upload a `.pine` file. The audit checks strategy trust before any backtest result is treated as reliable.</p>
+            </div>
+            <button id="runAudit" type="button">Run Audit</button>
+          </header>
+          <div class="intake" aria-label="Strategy input workflow">
+            <button class="mode-card active" type="button" data-mode="paste" aria-pressed="true">
+              <span class="step">1</span>
+              <span>
+                <strong>Paste Pine code</strong>
+                <small>Fast review for Pine v6 `strategy()` scripts.</small>
+              </span>
+            </button>
+            <label class="mode-card upload" data-mode="upload">
+              <span class="step">2</span>
+              <span>
+                <strong>Upload `.pine` file</strong>
+                <small id="fileStatus">No file selected</small>
+              </span>
+              <input id="fileInput" type="file" accept=".pine,.txt">
+            </label>
+          </div>
+          <textarea id="source" spellcheck="false">//@version=6
+strategy("Example", overlay=true)
+longSignal = ta.crossover(close, ta.sma(close, 20))
+if longSignal and barstate.isconfirmed
+    strategy.entry("L", strategy.long)
+    alert('{"action":"buy","symbol":"BTCUSDT","signal_id":"L-{{time}}","timestamp":"{{time}}"}')</textarea>
+          <div class="editor-footer" aria-label="Input statistics">
+            <span id="lineCount">6 lines</span>
+            <span id="charCount">242 characters</span>
+            <span id="inputModeLabel">Paste mode</span>
+          </div>
+        </div>
+        <div id="reportPane" class="report-pane">
+          <div class="verdict-panel">
+            <div class="summary">
+              <div class="verdict-stack">
+                <span class="summary-label">Verdict</span>
+                <span id="verdict" class="verdict">READY</span>
+              </div>
+              <div class="score-stack">
+                <span class="summary-label">Risk score</span>
+                <strong id="score">--/100</strong>
+              </div>
+            </div>
+            <h2 id="verdictTitle">Awaiting audit</h2>
+            <p id="verdictCopy">Run the static audit to classify the script as PASS, WARNING, FAIL, or UNVERIFIABLE for webhook-driven automation.</p>
+            <div class="score-meter" aria-label="Audit score">
+              <span id="scoreFill"></span>
+            </div>
+            <div class="verdict-kpis" aria-label="Audit result summary">
+              <div>
+                <span>Open findings</span>
+                <strong id="kpiFindings">0</strong>
+              </div>
+              <div>
+                <span>Highest severity</span>
+                <strong id="kpiSeverity">None</strong>
+              </div>
+              <div>
+                <span>Run state</span>
+                <strong id="kpiRunState">Ready</strong>
+              </div>
+            </div>
+            <div class="report-actions" aria-label="Markdown report actions">
+              <button id="copyReport" type="button" disabled>Copy Markdown</button>
+              <button id="downloadReport" type="button" disabled>Download .md</button>
+              <span id="reportActionStatus">Report available after audit</span>
+            </div>
+          </div>
+
+          <div class="status-grid" aria-label="Audit and data status">
+            <article class="status-card">
+              <span>Static audit</span>
+              <strong id="auditStatus">Ready</strong>
+              <small>Future/repaint, `request.security`, alerts, payloads</small>
+            </article>
+            <article class="status-card">
+              <span>Findings</span>
+              <strong id="findingCount">0 open</strong>
+              <small id="severitySummary">No audit has been run</small>
+            </article>
+            <article class="status-card roadmap" aria-disabled="true">
+              <span>Market data</span>
+              <strong>Roadmap</strong>
+              <small>Static-only MVP. Exchange coverage checks are outside this run.</small>
+            </article>
+            <article class="status-card">
+              <span>Input</span>
+              <strong id="sourceStatus">Example loaded</strong>
+              <small id="sourceSummary">6 lines ready for static checks</small>
+            </article>
+          </div>
+
+          <section class="backtest-panel" aria-label="Backtest MVP">
+            <div class="section-heading backtest-heading">
+              <div>
+                <p class="eyebrow">Backtest MVP</p>
+                <h2 class="section-title">Strategy simulation</h2>
+              </div>
+              <span id="backtestStatus">Not run yet</span>
+            </div>
+            <div class="backtest-controls">
+              <label>
+                <span>Symbol</span>
+                <select id="backtestSymbol">
+                  <option value="BTCUSDT">BTCUSDT</option>
+                  <option value="ETHUSDT">ETHUSDT</option>
+                </select>
+              </label>
+              <label>
+                <span>Timeframe</span>
+                <select id="backtestTimeframe">
+                  <option value="1h">1h</option>
+                  <option value="2h">2h</option>
+                  <option value="4h">4h</option>
+                  <option value="1d">1d</option>
+                </select>
+              </label>
+              <label>
+                <span>Start date</span>
+                <input id="backtestStart" type="date" value="2024-01-01">
+              </label>
+              <label>
+                <span>End date</span>
+                <input id="backtestEnd" type="date" value="2024-12-31">
+              </label>
+              <label>
+                <span>Initial capital</span>
+                <input id="backtestCapital" type="number" min="1" step="100" value="10000">
+              </label>
+              <button id="runBacktest" type="button">Run Backtest</button>
+            </div>
+            <div id="backtestMessage" class="backtest-message">Run a static audit first when possible, then test the same Pine source against the selected options.</div>
+            <div class="backtest-results">
+              <article class="backtest-verdict">
+                <span>Final verdict</span>
+                <strong id="backtestVerdict">Awaiting run</strong>
+                <small id="backtestSummary">No backtest response has been rendered.</small>
+              </article>
+              <div class="backtest-metrics" id="backtestMetrics" aria-label="Backtest metrics">
+                <div>
+                  <span>Net P/L</span>
+                  <strong>--</strong>
+                </div>
+                <div>
+                  <span>Win rate</span>
+                  <strong>--</strong>
+                </div>
+                <div>
+                  <span>Max drawdown</span>
+                  <strong>--</strong>
+                </div>
+                <div>
+                  <span>Trades</span>
+                  <strong>--</strong>
+                </div>
+              </div>
+              <div class="equity-card">
+                <div class="equity-card-header">
+                  <span>Equity curve</span>
+                  <small id="equityCaption">Waiting for data</small>
+                </div>
+                <svg id="equityCurve" viewBox="0 0 520 180" role="img" aria-label="Equity curve placeholder">
+                  <rect x="0" y="0" width="520" height="180" rx="4"></rect>
+                  <path class="equity-grid" d="M24 38H496 M24 76H496 M24 114H496 M24 152H496"></path>
+                  <path id="equityLine" class="equity-line" d=""></path>
+                  <text id="equityPlaceholder" x="260" y="94" text-anchor="middle">Equity curve appears after a successful backtest</text>
+                </svg>
+              </div>
+              <div class="trade-summary">
+                <div class="equity-card-header">
+                  <span>Trade summary</span>
+                  <small id="tradeCaption">No trades rendered</small>
+                </div>
+                <div id="tradeSummary" class="empty">Backtest trades or aggregate trade details will appear here when the API returns them.</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="timeline" aria-label="Audit workflow">
+            <div class="timeline-item active" data-stage="input">
+              <span></span>
+              <p>Paste or upload Pine v6 strategy</p>
+            </div>
+            <div class="timeline-item" data-stage="audit">
+              <span></span>
+              <p>Run static trust checks</p>
+            </div>
+            <div class="timeline-item muted future" data-stage="export">
+              <span></span>
+              <p>Roadmap: TradingView export review</p>
+            </div>
+            <div class="timeline-item muted future" data-stage="market">
+              <span></span>
+              <p>Roadmap: market data coverage check</p>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <h2 class="section-title">Findings</h2>
+            <span id="lastRun">Not run yet</span>
+          </div>
+          <div id="findings" class="findings">
+            <div class="empty">Run an audit to populate trust findings, severity, affected lines, and recommendations.</div>
+          </div>
+          <details id="markdownDetails" open>
+            <summary>Markdown report</summary>
+            <pre id="markdown"></pre>
+          </details>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
